@@ -33,4 +33,4 @@ jobs:
           distribution: temurin
           java-version: '25'
       - name: Run test suite
-        run: ./gradlew --no-daemon clean test
+        run: bash ./gradlew --no-daemon clean test
