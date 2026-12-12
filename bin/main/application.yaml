@@ -1,0 +1,16 @@
+spring:
+  application:
+    name: WalletLedger
+
+app:
+  worker:
+    enabled: false
+
+reconciliation:
+  cron: "0 0 * * * *"
+
+risk:
+  explanation:
+    cron: "0 0 2 * * *"
+llm:
+  api-key: ${OPENAI_KEY:}

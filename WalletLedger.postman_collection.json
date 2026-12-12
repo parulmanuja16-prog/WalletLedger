@@ -1,0 +1,391 @@
+{
+  "info": {
+    "_postman_id": "c1b586e2-b39a-4a56-9a52-615c6b7c8f49",
+    "name": "WalletLedger Collection",
+    "description": "Requests for all WalletLedger HTTP endpoints. Set baseUrl to the API origin. All POST requests require a UUID Idempotency-Key; this collection supplies {{$guid}} except the replay request, which intentionally reuses the original transfer key. Amounts are positive integer paise (100 paise = INR 1). Create the sender and recipient users and wallets before running wallet or transfer requests. Statement Q&A requires a configured LLM provider and supports only the question shapes documented by the API.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "item": [
+    {
+      "name": "System",
+      "item": [
+        {
+          "name": "Health check",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Accept", "value": "application/json" }],
+            "url": "{{baseUrl}}/actuator/health",
+            "description": "Spring Boot Actuator liveness/readiness status."
+          }
+        }
+      ]
+    },
+    {
+      "name": "Users, wallets and statements",
+      "item": [
+        {
+          "name": "Create sender user",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Accept", "value": "application/json" },
+              { "key": "Content-Type", "value": "application/json" },
+              { "key": "Idempotency-Key", "value": "{{$guid}}", "description": "Required UUID; generated for this request." }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"Demo Sender\",\n  \"email\": \"sender-{{$guid}}@example.test\",\n  \"phone\": \"{{$randomPhoneNumber}}\"\n}",
+              "options": { "raw": { "language": "json" } }
+            },
+            "url": "{{baseUrl}}/users",
+            "description": "Creates a user. On success, saves the response id as the collection variable userId."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "if (pm.response.code >= 200 && pm.response.code < 300) {",
+                  "  pm.collectionVariables.set('userId', pm.response.json().id);",
+                  "}"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Create sender wallet",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Accept", "value": "application/json" },
+              { "key": "Content-Type", "value": "application/json" },
+              { "key": "Idempotency-Key", "value": "{{$guid}}", "description": "Required UUID; generated for this request." }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"walletName\": \"Demo Sender Wallet\"\n}",
+              "options": { "raw": { "language": "json" } }
+            },
+            "url": "{{baseUrl}}/users/{{userId}}/wallets",
+            "description": "Creates a wallet for userId. On success, saves response id as walletId."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "if (pm.response.code >= 200 && pm.response.code < 300) {",
+                  "  pm.collectionVariables.set('walletId', pm.response.json().id);",
+                  "}"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Create recipient user",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Accept", "value": "application/json" },
+              { "key": "Content-Type", "value": "application/json" },
+              { "key": "Idempotency-Key", "value": "{{$guid}}", "description": "Required UUID; generated for this request." }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"Rahul\",\n  \"email\": \"recipient-{{$guid}}@example.test\",\n  \"phone\": \"{{$randomPhoneNumber}}\"\n}",
+              "options": { "raw": { "language": "json" } }
+            },
+            "url": "{{baseUrl}}/users",
+            "description": "Creates a sample recipient user. On success, saves response id as recipientUserId."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "if (pm.response.code >= 200 && pm.response.code < 300) {",
+                  "  pm.collectionVariables.set('recipientUserId', pm.response.json().id);",
+                  "}"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Create recipient wallet",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Accept", "value": "application/json" },
+              { "key": "Content-Type", "value": "application/json" },
+              { "key": "Idempotency-Key", "value": "{{$guid}}", "description": "Required UUID; generated for this request." }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"walletName\": \"Demo Recipient Wallet\"\n}",
+              "options": { "raw": { "language": "json" } }
+            },
+            "url": "{{baseUrl}}/users/{{recipientUserId}}/wallets",
+            "description": "Creates a wallet for recipientUserId. On success, saves response id as toWalletId."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "if (pm.response.code >= 200 && pm.response.code < 300) {",
+                  "  pm.collectionVariables.set('toWalletId', pm.response.json().id);",
+                  "}"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Get wallet balance",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Accept", "value": "application/json" }],
+            "url": "{{baseUrl}}/wallets/{{walletId}}/balance",
+            "description": "Returns the wallet balance in integer paise and its currency."
+          }
+        },
+        {
+          "name": "Get paginated wallet statement",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Accept", "value": "application/json" }],
+            "url": {
+              "raw": "{{baseUrl}}/wallets/{{walletId}}/statement?page={{page}}&size={{pageSize}}",
+              "host": ["{{baseUrl}}"],
+              "path": ["wallets", "{{walletId}}", "statement"],
+              "query": [
+                { "key": "page", "value": "{{page}}", "description": "Zero-based page number." },
+                { "key": "size", "value": "{{pageSize}}", "description": "Positive page size." }
+              ]
+            },
+            "description": "Returns newest-first ledger entries. page defaults to 0; size defaults to 20."
+          }
+        },
+        {
+          "name": "Get cursor wallet statement",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Accept", "value": "application/json" }],
+            "url": {
+              "raw": "{{baseUrl}}/wallets/{{walletId}}/statement/cursor?size={{pageSize}}&cursor={{statementCursor}}",
+              "host": ["{{baseUrl}}"],
+              "path": ["wallets", "{{walletId}}", "statement", "cursor"],
+              "query": [
+                { "key": "size", "value": "{{pageSize}}", "description": "Between 1 and 200; defaults to 20." },
+                { "key": "cursor", "value": "{{statementCursor}}", "description": "Optional nextCursor from the previous response.", "disabled": true }
+              ]
+            },
+            "description": "First request: leave cursor disabled. For the next page, enable it and set statementCursor to the previous response's nextCursor."
+          }
+        },
+        {
+          "name": "Ask wallet statement question",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Accept", "value": "application/json" },
+              { "key": "Content-Type", "value": "application/json" },
+              { "key": "Idempotency-Key", "value": "{{$guid}}", "description": "Required UUID; generated for this request." }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"question\": \"How much did I send to Rahul from 2026-01-01 to 2026-12-31?\"\n}",
+              "options": { "raw": { "language": "json" } }
+            },
+            "url": "{{baseUrl}}/users/{{userId}}/statement/ask",
+            "description": "Supported question shapes: total sent to a named person, total received, largest transfer, or transfer count, each over an inclusive ISO date range. Requires the app's LLM provider configuration."
+          }
+        }
+      ]
+    },
+    {
+      "name": "Transfers",
+      "item": [
+        {
+          "name": "Create peer transfer",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Accept", "value": "application/json" },
+              { "key": "Content-Type", "value": "application/json" },
+              { "key": "Idempotency-Key", "value": "{{transferIdempotencyKey}}", "description": "Generated by this request and reused by Replay peer transfer." }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"initiatedByUserId\": {{userId}},\n  \"fromWalletId\": {{walletId}},\n  \"toWalletId\": {{toWalletId}},\n  \"amountPaise\": 1250,\n  \"note\": \"Demo transfer\"\n}",
+              "options": { "raw": { "language": "json" } }
+            },
+            "url": "{{baseUrl}}/transfers",
+            "description": "Creates a wallet-to-wallet transfer. The initiating user must own the source wallet and it must have sufficient funds. May return 202 when held. On success, saves response id as transferId."
+          },
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "if (!pm.collectionVariables.get('transferIdempotencyKey')) {",
+                  "  pm.collectionVariables.set('transferIdempotencyKey', pm.variables.replaceIn('{{$guid}}'));",
+                  "}"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "if (pm.response.code >= 200 && pm.response.code < 300) {",
+                  "  pm.collectionVariables.set('transferId', pm.response.json().id);",
+                  "}"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Replay peer transfer (same key and body)",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Accept", "value": "application/json" },
+              { "key": "Content-Type", "value": "application/json" },
+              { "key": "Idempotency-Key", "value": "{{transferIdempotencyKey}}", "description": "Must match the key used by Create peer transfer." }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"initiatedByUserId\": {{userId}},\n  \"fromWalletId\": {{walletId}},\n  \"toWalletId\": {{toWalletId}},\n  \"amountPaise\": 1250,\n  \"note\": \"Demo transfer\"\n}",
+              "options": { "raw": { "language": "json" } }
+            },
+            "url": "{{baseUrl}}/transfers",
+            "description": "Run after Create peer transfer without changing its request body or idempotency key; the saved response should be replayed."
+          }
+        },
+        {
+          "name": "Create top-up",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Accept", "value": "application/json" },
+              { "key": "Content-Type", "value": "application/json" },
+              { "key": "Idempotency-Key", "value": "{{$guid}}", "description": "Required UUID; generated for this request." }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"initiatedByUserId\": {{userId}},\n  \"walletId\": {{walletId}},\n  \"amountPaise\": 100000,\n  \"note\": \"Demo funding\"\n}",
+              "options": { "raw": { "language": "json" } }
+            },
+            "url": "{{baseUrl}}/transfers/topup",
+            "description": "Funds an owned wallet from the system cash-in account. Amount is positive integer paise."
+          }
+        },
+        {
+          "name": "Create withdrawal",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Accept", "value": "application/json" },
+              { "key": "Content-Type", "value": "application/json" },
+              { "key": "Idempotency-Key", "value": "{{$guid}}", "description": "Required UUID; generated for this request." }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"initiatedByUserId\": {{userId}},\n  \"walletId\": {{walletId}},\n  \"amountPaise\": 500,\n  \"note\": \"Demo withdrawal\"\n}",
+              "options": { "raw": { "language": "json" } }
+            },
+            "url": "{{baseUrl}}/transfers/withdraw",
+            "description": "Withdraws from an owned wallet with sufficient balance. May return 202 when held."
+          }
+        },
+        {
+          "name": "Reverse completed transfer",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Accept", "value": "application/json" },
+              { "key": "Content-Type", "value": "application/json" },
+              { "key": "Idempotency-Key", "value": "{{$guid}}", "description": "Required UUID; generated for this request." }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{}",
+              "options": { "raw": { "language": "json" } }
+            },
+            "url": "{{baseUrl}}/transfers/{{transferId}}/reverse",
+            "description": "Creates a reversal for a completed transferId. A transfer can only be reversed once."
+          }
+        }
+      ]
+    },
+    {
+      "name": "Ledger reconciliation",
+      "item": [
+        {
+          "name": "Run reconciliation",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Accept", "value": "application/json" },
+              { "key": "Content-Type", "value": "application/json" },
+              { "key": "Idempotency-Key", "value": "{{$guid}}", "description": "Required UUID; generated for this request." }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{}",
+              "options": { "raw": { "language": "json" } }
+            },
+            "url": "{{baseUrl}}/admin/reconciliation/run",
+            "description": "Runs the read-only ledger checks. On success, saves response runId as runId. Returns 409 if another reconciliation is active."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "if (pm.response.code >= 200 && pm.response.code < 300) {",
+                  "  pm.collectionVariables.set('runId', pm.response.json().runId);",
+                  "}"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Get reconciliation run report",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Accept", "value": "application/json" }],
+            "url": "{{baseUrl}}/admin/reconciliation/runs/{{runId}}",
+            "description": "Returns the saved reconciliation summary and discrepancy details for runId."
+          }
+        }
+      ]
+    }
+  ],
+  "variable": [
+    { "key": "baseUrl", "value": "http://localhost:8080", "type": "string" },
+    { "key": "userId", "value": "1", "type": "string" },
+    { "key": "recipientUserId", "value": "2", "type": "string" },
+    { "key": "walletId", "value": "1", "type": "string" },
+    { "key": "toWalletId", "value": "2", "type": "string" },
+    { "key": "transferId", "value": "1", "type": "string" },
+    { "key": "runId", "value": "1", "type": "string" },
+    { "key": "transferIdempotencyKey", "value": "", "type": "string" },
+    { "key": "page", "value": "0", "type": "string" },
+    { "key": "pageSize", "value": "20", "type": "string" },
+    { "key": "statementCursor", "value": "", "type": "string" }
+  ]
+}

@@ -1,0 +1,61 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.airtribe.payment.WalletLedger.IdempotencyIntegrationTests" tests="3" skipped="0" failures="0" errors="0" timestamp="2026-12-12T04:56:32.845Z" hostname="LAPTOP-DG0L7551" time="33.458">
+  <properties/>
+  <testcase name="everyPostRequiresOneCanonicalUuidIdempotencyKey()" classname="com.airtribe.payment.WalletLedger.IdempotencyIntegrationTests" time="1.75"/>
+  <testcase name="identicalRequestReplaysAndDifferentBodyIsRejected()" classname="com.airtribe.payment.WalletLedger.IdempotencyIntegrationTests" time="0.682"/>
+  <testcase name="concurrentDuplicateRequestsCreateAtMostOneTransfer()" classname="com.airtribe.payment.WalletLedger.IdempotencyIntegrationTests" time="0.242"/>
+  <system-out><![CDATA[04:56:34.143 [Test worker] INFO org.springframework.test.context.support.AnnotationConfigContextLoaderUtils -- Could not detect default configuration classes for test class [com.airtribe.payment.WalletLedger.IdempotencyIntegrationTests]: IdempotencyIntegrationTests does not declare any static, non-private, non-final, nested classes annotated with @Configuration.
+04:56:34.885 [Test worker] INFO org.springframework.boot.test.context.SpringBootTestContextBootstrapper -- Found @SpringBootConfiguration com.airtribe.payment.WalletLedger.WalletLedgerApplication for test class com.airtribe.payment.WalletLedger.IdempotencyIntegrationTests
+
+  .   ____          _            __ _ _
+ /\\ / ___'_ __ _ _(_)_ __  __ _ \ \ \ \
+( ( )\___ | '_ | '_| | '_ \/ _` | \ \ \ \
+ \\/  ___)| |_)| | | | | || (_| |  ) ) ) )
+  '  |____| .__|_| |_|_| |_\__, | / / / /
+ =========|_|==============|___/=/_/_/_/
+
+ :: Spring Boot ::                (v4.2.0)
+
+2026-12-12T04:56:38.071Z  INFO 36188 --- [WalletLedger] [    Test worker] c.a.p.W.IdempotencyIntegrationTests      : Starting IdempotencyIntegrationTests using Java 25.0.5.1 with PID 36188 (started by Aryahi in C:\Users\Aryahi\OneDrive\Documents\GitHub\WalletLedger\WalletLedger)
+2026-12-12T04:56:38.081Z  INFO 36188 --- [WalletLedger] [    Test worker] c.a.p.W.IdempotencyIntegrationTests      : No active profile set, falling back to 1 default profile: "default"
+2026-12-12T04:56:44.314Z  INFO 36188 --- [WalletLedger] [    Test worker] .s.d.r.c.RepositoryConfigurationDelegate : Bootstrapping Spring Data JPA repositories in DEFAULT mode.
+2026-12-12T04:56:44.706Z  INFO 36188 --- [WalletLedger] [    Test worker] .s.d.r.c.RepositoryConfigurationDelegate : Finished Spring Data repository scanning in 329 ms. Found 1 JPA repository interface.
+2026-12-12T04:56:49.062Z  INFO 36188 --- [WalletLedger] [    Test worker] com.zaxxer.hikari.HikariDataSource       : HikariPool-1 - Starting...
+2026-12-12T04:56:49.916Z  INFO 36188 --- [WalletLedger] [    Test worker] com.zaxxer.hikari.pool.HikariPool        : HikariPool-1 - Added connection org.postgresql.jdbc.PgConnection@3d98729a
+2026-12-12T04:56:49.921Z  INFO 36188 --- [WalletLedger] [    Test worker] com.zaxxer.hikari.HikariDataSource       : HikariPool-1 - Start completed.
+2026-12-12T04:56:50.022Z  INFO 36188 --- [WalletLedger] [    Test worker] org.flywaydb.core.FlywayExecutor         : Database: jdbc:postgresql://localhost:5432/walletledger (PostgreSQL 16.16)
+2026-12-12T04:56:50.656Z  INFO 36188 --- [WalletLedger] [    Test worker] o.f.core.internal.command.DbValidate     : Successfully validated 5 migrations (execution time 00:00.221s)
+2026-12-12T04:56:50.741Z  INFO 36188 --- [WalletLedger] [    Test worker] o.f.core.internal.command.DbMigrate      : Current version of schema "public": 5
+2026-12-12T04:56:50.753Z  INFO 36188 --- [WalletLedger] [    Test worker] o.f.core.internal.command.DbMigrate      : Schema "public" is up to date. No migration necessary.
+2026-12-12T04:56:51.441Z  INFO 36188 --- [WalletLedger] [    Test worker] org.hibernate.orm.jpa                    : HHH008540: Processing PersistenceUnitInfo [name: default]
+2026-12-12T04:56:51.788Z  INFO 36188 --- [WalletLedger] [    Test worker] org.hibernate.orm.core                   : HHH000001: Hibernate ORM core version 7.4.15.Final
+2026-12-12T04:56:53.466Z  INFO 36188 --- [WalletLedger] [    Test worker] o.s.o.j.p.SpringPersistenceUnitInfo      : No LoadTimeWeaver setup: ignoring JPA class transformer
+2026-12-12T04:56:53.765Z  INFO 36188 --- [WalletLedger] [    Test worker] org.hibernate.orm.connections.pooling    : HHH10001005: Database info:
+	Database JDBC URL [jdbc:postgresql://localhost:5432/walletledger]
+	Database driver: PostgreSQL JDBC Driver
+	Database dialect: PostgreSQLDialect
+	Database version: 16.16
+	Default catalog/schema: walletledger/public
+	Autocommit mode: undefined/unknown
+	Isolation level: READ_COMMITTED [default READ_COMMITTED]
+	JDBC fetch size: none
+	Pool: DataSourceConnectionProvider
+	Minimum pool size: undefined/unknown
+	Maximum pool size: undefined/unknown
+2026-12-12T04:56:57.001Z  INFO 36188 --- [WalletLedger] [    Test worker] org.hibernate.orm.core                   : HHH000489: No JTA platform available (set 'hibernate.transaction.jta.platform' to enable JTA platform integration)
+2026-12-12T04:56:57.043Z  INFO 36188 --- [WalletLedger] [    Test worker] j.LocalContainerEntityManagerFactoryBean : Initialized JPA EntityManagerFactory for persistence unit 'default'
+2026-12-12T04:56:57.673Z  INFO 36188 --- [WalletLedger] [    Test worker] o.s.d.j.r.query.QueryEnhancerFactories   : Hibernate is in classpath; If applicable, HQL parser will be used.
+2026-12-12T04:56:58.936Z  WARN 36188 --- [WalletLedger] [    Test worker] JpaBaseConfiguration$JpaWebConfiguration : spring.jpa.open-in-view is enabled by default. Therefore, database queries may be performed during view rendering. Explicitly configure spring.jpa.open-in-view to disable this warning
+2026-12-12T04:57:02.713Z  INFO 36188 --- [WalletLedger] [    Test worker] o.s.b.t.m.w.SpringBootMockServletContext : Initializing Spring TestDispatcherServlet ''
+2026-12-12T04:57:02.714Z  INFO 36188 --- [WalletLedger] [    Test worker] o.s.t.web.servlet.TestDispatcherServlet  : Initializing Servlet ''
+2026-12-12T04:57:02.780Z  INFO 36188 --- [WalletLedger] [    Test worker] o.s.b.a.e.web.EndpointLinksResolver      : Exposing 1 endpoint beneath base path '/actuator'
+2026-12-12T04:57:02.832Z  INFO 36188 --- [WalletLedger] [    Test worker] o.s.t.web.servlet.TestDispatcherServlet  : Completed initialization in 117 ms
+2026-12-12T04:57:03.205Z  INFO 36188 --- [WalletLedger] [    Test worker] c.a.p.W.IdempotencyIntegrationTests      : Started IdempotencyIntegrationTests in 27.336 seconds (process running for 37.812)
+]]></system-out>
+  <system-err><![CDATA[Mockito is currently self-attaching to enable the inline-mock-maker. This will no longer work in future releases of the JDK. Please add Mockito as an agent to your build as described in Mockito's documentation: https://javadoc.io/doc/org.mockito/mockito-core/latest/org.mockito/org/mockito/Mockito.html#0.3
+WARNING: A Java agent has been loaded dynamically (C:\Users\Aryahi\.gradle\caches\modules-2\files-2.1\net.bytebuddy\byte-buddy-agent\1.18.17\16c2b8827ef3d3bd0009885203ab81498b04b0a8\byte-buddy-agent-1.18.17.jar)
+WARNING: If a serviceability tool is in use, please run with -XX:+EnableDynamicAgentLoading to hide this warning
+WARNING: If a serviceability tool is not in use, please run with -Djdk.instrument.traceUsage for more information
+WARNING: Dynamic loading of agents will be disallowed by default in a future release
+]]></system-err>
+</testsuite>

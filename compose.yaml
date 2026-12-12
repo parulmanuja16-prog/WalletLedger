@@ -1,0 +1,47 @@
+services:
+  postgres:
+    image: postgres:16
+    environment:
+      POSTGRES_DB: ${POSTGRES_DB:-walletledger}
+      POSTGRES_USER: ${POSTGRES_USER:-walletledger}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-walletledger}
+    ports:
+      - "5432:5432"
+    volumes:
+      - postgres-data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U $${POSTGRES_USER} -d $${POSTGRES_DB}"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+      start_period: 5s
+    restart: unless-stopped
+
+  api:
+    build: .
+    environment:
+      SPRING_DATASOURCE_URL: jdbc:postgresql://postgres:5432/${POSTGRES_DB:-walletledger}
+      SPRING_DATASOURCE_USERNAME: ${POSTGRES_USER:-walletledger}
+      SPRING_DATASOURCE_PASSWORD: ${POSTGRES_PASSWORD:-walletledger}
+      APP_WORKER_ENABLED: "false"
+    ports:
+      - "8080:8080"
+    depends_on:
+      postgres:
+        condition: service_healthy
+    restart: unless-stopped
+
+  worker:
+    build: .
+    command: ["--spring.main.web-application-type=none", "--app.worker.enabled=true"]
+    environment:
+      SPRING_DATASOURCE_URL: jdbc:postgresql://postgres:5432/${POSTGRES_DB:-walletledger}
+      SPRING_DATASOURCE_USERNAME: ${POSTGRES_USER:-walletledger}
+      SPRING_DATASOURCE_PASSWORD: ${POSTGRES_PASSWORD:-walletledger}
+    depends_on:
+      postgres:
+        condition: service_healthy
+    restart: unless-stopped
+
+volumes:
+  postgres-data:
